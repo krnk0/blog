@@ -18,11 +18,15 @@ export interface Post {
   slug: string
   title: string
   date: string           // ISO 形式
+  draft: boolean         // true なら本番ビルドから除外
   html: string           // 個別ページでは必ず生成
 }
 
 /** 一覧に必要な最小限（html は要らない） */
 export type PostMeta = Omit<Post, 'html'>
+
+/** 下書きは dev サーバーでだけ表示する */
+const showDrafts = process.env.NODE_ENV !== 'production'
 
 /** 内部: ファイルを文字列で読むだけ */
 async function readSource(slug: string) {
@@ -59,6 +63,7 @@ export async function parseMarkdown(slug: string): Promise<Post | null> {
     slug,
     title: data.title as string,
     date:  data.date  as string,
+    draft: data.draft === true,
     html,
   }
 }
@@ -74,6 +79,7 @@ export async function getAllPosts(): Promise<PostMeta[]> {
 
   return posts
     .filter((p): p is Post => p !== null)          // null を除外
+    .filter(p => showDrafts || !p.draft)           // 本番では下書きを除外
     .sort((a, b) => (a.date > b.date ? -1 : 1))    // 日付降順
-    .map(({ slug, title, date }) => ({ slug, title, date })) // html 捨てる
+    .map(({ slug, title, date, draft }) => ({ slug, title, date, draft })) // html 捨てる
 }

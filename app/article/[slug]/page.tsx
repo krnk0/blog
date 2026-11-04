@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import 'katex/dist/katex.min.css'
@@ -10,6 +11,13 @@ export async function generateStaticParams() {
   return posts.map((post) => ({
     slug: post.slug,
   }))
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params
+  const post = await parseMarkdown(slug)
+  if (!post) return {}
+  return { title: post.title }
 }
 
 export default async function Page({ params }: { params: Params }) {

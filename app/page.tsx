@@ -1,9 +1,7 @@
 import Link from "next/link"
 
 // app/page.tsx  ← /blog/ に相当する
-export const metadata = {
-  title: 'Blog',
-}
+// title は layout の default（"Blog"）を使う
 
 export default function Index() {
   return (
